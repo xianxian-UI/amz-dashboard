@@ -7112,7 +7112,7 @@ function baoHeadKind(c){
   /* 退款「量/笔数」是一个独立的计数列（不是退款额），先于 ref 判定，避免被当成金额 */
   if(/退款量|退货量|退款笔数|退款单量|退款数量|退款票数|退款件数|退款订单数|退款单数/.test(s))return 'rqty';
   if(/退款|退货|refund|return/.test(s))return 'ref';
-  if(/金额|总额|销售额|gmv|营业额|amount/.test(s))return 'sale';
+  if(/金额|总额|销售额|销售收入|gmv|营业额|amount/.test(s))return 'sale';
   if(/更新|同步|update/.test(s))return 'at';
   if(/日期|时间|date|day/.test(s))return 'date';
   if(/订单|单量|销量|order|qty/.test(s))return 'ord';
