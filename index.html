@@ -14420,6 +14420,14 @@ function baoHistOf(k){
   BAO_HC[k]=out;
   return out;
 }
+/* 渲染层按「数据周期 d」去重：同一天多次上传只留 ts 最新一期，历史已存的重复快照
+   不回写云端也能即时收敛（消除 sale=0 脏期造成的断点）。口径只写注释不上界面。 */
+function baoHistDaily(k){
+  const arr=(Array.isArray(baoMetaOf(k).hist)?baoMetaOf(k).hist:[]).filter(function(e){return e&&e.d;});
+  const hm={};
+  arr.forEach(function(e){const cur=hm[e.d];if(!cur||Number(e.ts||0)>=Number(cur.ts||0))hm[e.d]=e;});
+  return Object.keys(hm).sort().map(function(d){return hm[d];});
+}
 /* 上传报损表时记一条历次快照：存 全体 / 组长 / 客服 / 区域 / 核算小组 / 站点 六级的订单量、退款额、销售额、退款量与达标计数
    （账号聚合，比存全表账号明细省得多），供「环比 / 悬浮趋势 / 区域对比」用 */
 function baoPushHist(kind,recs,p,stamp){
@@ -21130,7 +21138,7 @@ function lsDetailPoints(kind){
 /* 报损快照 → 期间序列（周 / 月历史） */
 function lsSnapPoints(kind){
   let h=[];
-  try{h=baoHistOf(kind)||[];}catch(e){h=[];}
+  try{h=baoHistDaily(kind)||[];}catch(e){h=[];}
   const out=[];
   h.forEach(function(e){
     if(!e||!e.all)return;
@@ -21147,7 +21155,7 @@ function lsSnapPoints(kind){
    第 31 次自动删最老。每期取该维度快照的四项汇总值与退款率。口径只写注释，不上界面。 */
 function lsUpdateSeries(kind){
   var h=[];
-  try{h=baoMetaOf(kind).hist||[];}catch(e){h=[];}
+  try{h=baoHistDaily(kind)||[];}catch(e){h=[];}
   h=(Array.isArray(h)?h:[]).filter(function(e){return e&&e.all;}).slice(-30);
   return h.map(function(e,i){
     var a=e.all;
@@ -21266,7 +21274,7 @@ function lsLossScopeRows(kind,scope){
    值=该批次该维度的退款率(%)。历史是「上传批次序列」不是自然月，口径只写注释不上界面。 */
 function lsDimTrend(kind,mode,dimKeys){
   const f=(mode==='site'?'st':(mode==='group'?'gp':'rg'));
-  const hs=((baoMetaOf(kind).hist)||[]).filter(function(e){return e&&e[f];});
+  const hs=((baoHistDaily(kind))||[]).filter(function(e){return e&&e[f];});
   /* 首期兜底：历史批次为空时，用「当前汇总表快照」按维度聚合补一个点，先显示单个圆点；
      以后每上传一期 hist 自动多一条，点逐期连成折线。口径只写注释不上界面。 */
     if(!hs.length){
@@ -21297,7 +21305,28 @@ function lsDimTrend(kind,mode,dimKeys){
         if(qtyT){const o=Number(a.ord)||0,q=Number(a.rqty)||0;return o>0?q/o*100:null;}
         return s>0?r/s*100:null;
       }),
+      /* 历史里该维度一直 sale=0 的组（未纳入快照聚合），用当前汇总表快照补一个点，
+         否则整条线全 null 看不见。口径只写注释不上界面。 */
+      fallback:null,
       fmt:function(v){return v==null?'—':(Math.round(v*100)/100)+'%';}};
+  });
+  /* 全 null 的线：用当前快照按维度补一个点（取该维度 sale/ref 聚合），让每个组至少可见一个点。 */
+  const sq=(DATA.sumBao&&DATA.sumBao[kind])||{},curDim={};
+  (DATA.accounts||[]).forEach(function(a){
+    if(!a)return;
+    const ak=String(a.short==null?'':a.short).trim().toUpperCase();if(!ak||!sq[ak])return;
+    const raw=(f==='st'?a.site:(f==='gp'?a.group:a.region));
+    const dk=f==='st'?String(raw==null?'':raw).trim().toUpperCase():String(raw==null?'':raw).trim();
+    if(!dk)return;
+    const t=curDim[dk]||(curDim[dk]={sale:0,ref:0,ord:0,rqty:0});
+    t.sale+=Number(sq[ak].sale)||0;t.ref+=Number(sq[ak].ref)||0;
+    t.ord+=Number(sq[ak].ord)||0;t.rqty+=Number(sq[ak].rqty)||0;
+  });
+  lines.forEach(function(l){
+    if(l.vals.some(function(v){return v!=null;}))return;
+    const k=l.name,a=curDim[k];if(!a)return;
+    const v=qtyT?(a.ord>0?a.rqty/a.ord*100:null):(a.sale>0?a.ref/a.sale*100:null);
+    if(v!=null){l.vals[l.vals.length-1]=v;l.fallback=v;}
   });
   return {labels:labels,lines:lines,pts:hs.length};
 }
@@ -21326,7 +21355,7 @@ function lsDonutHtml(list,mode,kind){
   /* 圆环每行叠加「较上次 / 历史均值」角标，数据取自每次上传存的 rg/gp 快照；
      退款额越少越好(goodUp=false)，上色按指标变好/变差。口径只写注释不上界面。 */
   const _histF=(mode==='group'?'gp':'rg');
-  const _hs=((baoMetaOf(kind).hist)||[]).filter(function(e){return e&&e[_histF];});
+  const _hs=((baoHistDaily(kind))||[]).filter(function(e){return e&&e[_histF];});
   const _wowOf=function(key,cur){
     const vs=_hs.map(function(e){const a=e[_histF][key];return a?(Number(a.ref)||0):null;}).filter(function(v){return v!=null;});
     if(vs.length<2)return {wow:null,avg:null};
@@ -21552,7 +21581,7 @@ function lsPlot(cfg){
     }else if(rotAll){
       g+='<text x="'+lx+'" y="'+ly+'" text-anchor="end" font-size="8.5" fill="#8a8fa3" transform="rotate(-42 '+lx+' '+ly+')">'+esc(lb)+'</text>';
     }else{
-      g+='<text x="'+lx+'" y="'+ly+'" text-anchor="middle" font-size="9.5" fill="#8a8fa3">'+esc(lb)+'</text>';
+      g+='<text x="'+lx+'" y="'+ly+'" text-anchor="middle" font-size="9.5" fill="#8a8fa3" paint-order="stroke" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round">'+esc(lb)+'</text>';
     }
   });
   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="'+(cfg.fixH?'none':'xMidYMid meet')+'" style="display:block;width:'+(cfg.pxW?(cfg.pxW+'px'):'100%')+';height:'+(cfg.fixH?(cfg.fixH+'px'):'auto')+'">'+g+'</svg>';
@@ -22352,13 +22381,14 @@ function lsInner(){
       const ymSum=function(f){let t=0;YM.forEach(function(x){const v=x[f];if(v!=='\u0001FPMASK'&&isFinite(v))t+=Number(v)||0;});return t;};
       const ymCard=function(opt){
         const plot=lsPlot({labels:YM.map(function(x){return x.ym.slice(2).replace('-','/');}),
-          w:opt.w||320,h:176,allLabels:true,hLabels:YM.length>10,noLeft:false,
+          w:opt.w||320,h:176,pb:30,allLabels:true,hLabels:YM.length>10,noLeft:false,
           bars:opt.bars||[],lines:opt.lines||[],fmtL:opt.fmtL,
           fmtTip:qtyY?ymTip:null,labelFmt:opt.labelFmt,labelLine:true,labelLineDy:-16,
           singleSpread:true});
+        const ymCur=YM.length?(YM[YM.length-1].ym.slice(2).replace('-','/')):'';
         return '<div class="ls-ym-card"><div class="ls-ym-hd"><span class="ls-ym-nm">'+esc(opt.name)+'</span>'
           +'<span class="ls-ym-tt" style="color:'+esc(opt.color)+'">'+esc(opt.total)+'</span></div>'
-          +'<div class="ls-ym-sub">'+esc(opt.sub)+'</div>'+plot+'</div>';
+          +'<div class="ls-ym-sub">'+esc(opt.sub)+(ymCur?' · '+esc(ymCur):'')+'</div>'+plot+'</div>';
       };
       const yW=Math.max(300,YM.length*62);
       const pctF=function(v){return (v>=10?Math.round(v):Math.round(v*10)/10)+'%';};
@@ -22398,7 +22428,7 @@ function lsInner(){
          不再单独成表：直接并入对比图悬浮提示（柱/折线 title）。历史快照缺失显示「—」。 */
       const dimHist=function(key){
         const f=(lsDonutMode==='group'?'gp':'rg');
-        const hs=((baoMetaOf(kind).hist)||[]).filter(function(e){return e&&e[f]&&e[f][key];});
+        const hs=((baoHistDaily(kind))||[]).filter(function(e){return e&&e[f]&&e[f][key];});
         return hs.map(function(e){
           const a=e[f][key],s=Number(a.sale)||0,r=Number(a.ref)||0;
           const o=Number(a.ord)||0,q=Number(a.rqty)||0;
