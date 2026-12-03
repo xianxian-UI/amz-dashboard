@@ -14463,9 +14463,18 @@ function baoPushHist(kind,recs,p,stamp){
   let partP=0,partN=0;
   Object.keys(pb).forEach(function(k){const v=pb[k]||[];partP+=Number(v[0])||0;partN+=Number(v[1])||0;});
   const ent={d:d,at:stamp||'',ts:Date.now(),dm:hasDm?d:'',all:all,ld:hld,cs:hcs,partP:partP,partN:partN,rg:hrg,gp:hgp,st:hst};
-  /* 每次上传记一条（同日多次也算一次更新），滚动保留最近 BAO_KEEP_N 条，第 31 次自动删最老 */
-  hist.push(ent);
-  mt.hist=hist.slice(-(BAO_KEEP_N[kind]||30));
+  /* 同一天多次上传只留最新一条：按数据周期 d 覆盖刷新，不再每天堆多条。
+     兼容改动前已堆的重复数据 —— 先把历史里同一天的旧条目收敛成 ts 最新那条。
+     聚合计算 / 达标判定口径完全不变，只改「历史快照」的存储方式：
+     X 轴每个日期因此只有一个点，退款率折线不会被同一天中间脏数据（如 sale=0）切断。 */
+  const hm={};
+  hist.forEach(function(z){if(!z||!z.d)return;const cur=hm[z.d];
+    if(!cur||Number(z.ts||0)>=Number(cur.ts||0))hm[z.d]=z;});
+  const clean=Object.keys(hm).sort().map(function(k){return hm[k];});
+  const dx=clean.findIndex(function(z){return z.d===d;});
+  if(dx>=0)clean[dx]=ent;else clean.push(ent);
+  clean.sort(function(x,z){return String(x.d)<String(z.d)?-1:(String(x.d)>String(z.d)?1:0);});
+  mt.hist=clean.slice(-(BAO_KEEP_N[kind]||30));
   /* 年月度归档（仅月视图）：严格只认每月1日上传的那期快照，作为「上个月」整月数据；
      例：12-01 上传 → 记为 11 月。同月重复上传覆盖、按月份升序、满 12 个月滚掉最老。
      口径只写注释，不上界面。历史快照不回填，从每次 1 日上传起逐月累积。 */
