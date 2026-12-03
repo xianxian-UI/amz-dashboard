@@ -360,6 +360,12 @@
   .ls-cmp-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:start;min-height:279px}
   .ls-cmp-side{position:relative}
   @media(max-width:1200px){.ls-cmp-row{grid-template-columns:1fr}.ls-cmp-side svg{height:auto!important;preserveAspectRatio:xMidYMid meet}}
+  .ls-ym-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
+  .ls-ym-card{background:#fff;border:1px solid #eceff4;border-radius:11px;padding:13px 14px 10px;min-width:0}
+  .ls-ym-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .ls-ym-nm{font-size:13px;font-weight:700;color:#2b2740}
+  .ls-ym-tt{font-size:19px;font-weight:700;letter-spacing:.2px}
+  .ls-ym-sub{font-size:11px;color:#9aa1ad;margin:2px 0 6px}
   .ls-hscroll{overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
   .ls-hscroll::-webkit-scrollbar{height:8px}
   .ls-hscroll::-webkit-scrollbar-thumb{background:#d7dce5;border-radius:4px}
@@ -22340,22 +22346,47 @@ function lsInner(){
         }
         return lsMoney(v)+(nm==='销售额'?' · 订单量 ':' · 退款量 ')+lsNum(nm==='销售额'?(x.ord||0):(x.rqty||0));
       };
-      const yW=Math.max(660,YM.length*72);
-      yearPage=lsLegend(qtyY
-          ?[['订单量',LS_C.ord],['退款量',LS_C.rqty],['退款占比（右轴）',LS_C.share]]
-          :[['销售额',LS_C.sale],['退款额',LS_C.ref],['退款率（右轴）',LS_C.rate]])
-        +'<div class="ls-hscroll">'+lsPlot({labels:YM.map(function(x){return x.ym.slice(2).replace('-','/');}),w:yW,h:228,right:true,tgtAxis:'r',
-          allLabels:true,hLabels:YM.length>10,pxW:yW,
-          bars:qtyY
-            ?[{name:'订单量',color:LS_C.ord,vals:YM.map(function(x){return x.ord||0;})},
-              {name:'退款量',color:LS_C.rqty,vals:YM.map(function(x){return x.rqty||0;})}]
-            :[{name:'销售额',color:LS_C.sale,vals:YM.map(function(x){return x.sale;})},
-              {name:'退款额',color:LS_C.ref,vals:YM.map(function(x){return x.ref;})}],
-          lines:[qtyY
-            ?{name:'退款占比',color:LS_C.share,vals:YM.map(function(x){return (x.ord==='\u0001FPMASK'||x.rqty==='\u0001FPMASK')?'\u0001FPMASK':(x.ord>0?x.rqty/x.ord*100:null);}),axis:'r',w:2,fmt:function(v){return lsPct(v/100);}}
-            :{name:'退款率',color:LS_C.rate,vals:YM.map(function(x){return (x.sale==='\u0001FPMASK'||x.ref==='\u0001FPMASK')?'\u0001FPMASK':(x.sale>0?x.ref/x.sale*100:null);}),axis:'r',w:2,fmt:function(v){return lsPct(v/100);}}],
-          fmtL:qtyY?lsNum:lsMoney,fmtR:function(v){return (v>=10?Math.round(v):Math.round(v*10)/10)+'%';},
-          fmtTip:ymTip,labelFmt:qtyY?function(nm,v){return lsNum(v);}:function(nm,v){return lsMoney(v);},barLabelSplit:true,labelLine:true,labelLineDy:-18})+'</div>';
+      /* 年视图三卡横排：销售额 / 退款额 / 退款率 各自独立纵轴，退款额不再被销售额压扁看不见。
+         累计值 = 近12个月各月归档之和（退款率 = 累计退款额 / 累计销售额），口径只写注释不上界面。 */
+      const ymSeries=function(f){return YM.map(function(x){return x[f];});};
+      const ymSum=function(f){let t=0;YM.forEach(function(x){const v=x[f];if(v!=='\u0001FPMASK'&&isFinite(v))t+=Number(v)||0;});return t;};
+      const ymCard=function(opt){
+        const plot=lsPlot({labels:YM.map(function(x){return x.ym.slice(2).replace('-','/');}),
+          w:opt.w||320,h:176,allLabels:true,hLabels:YM.length>10,noLeft:false,
+          bars:opt.bars||[],lines:opt.lines||[],fmtL:opt.fmtL,
+          fmtTip:qtyY?ymTip:null,labelFmt:opt.labelFmt,labelLine:true,labelLineDy:-16,
+          singleSpread:true});
+        return '<div class="ls-ym-card"><div class="ls-ym-hd"><span class="ls-ym-nm">'+esc(opt.name)+'</span>'
+          +'<span class="ls-ym-tt" style="color:'+esc(opt.color)+'">'+esc(opt.total)+'</span></div>'
+          +'<div class="ls-ym-sub">'+esc(opt.sub)+'</div>'+plot+'</div>';
+      };
+      const yW=Math.max(300,YM.length*62);
+      const pctF=function(v){return (v>=10?Math.round(v):Math.round(v*10)/10)+'%';};
+      let moneyCards='';
+      if(qtyY){
+        const sumO=ymSum('ord'),sumQ=ymSum('rqty');
+        moneyCards=ymCard({name:'订单量',color:LS_C.ord,total:lsNum(sumO),sub:'累计订单 · 近12个月',
+            bars:[{name:'订单量',color:LS_C.ord,vals:ymSeries('ord')}],fmtL:lsNum,
+            labelFmt:function(nm,v){return lsNum(v);},w:yW})
+          +ymCard({name:'退款量',color:LS_C.rqty,total:lsNum(sumQ),sub:'累计退款 · 近12个月',
+            bars:[{name:'退款量',color:LS_C.rqty,vals:ymSeries('rqty')}],fmtL:lsNum,
+            labelFmt:function(nm,v){return lsNum(v);},w:yW})
+          +ymCard({name:'退款占比',color:LS_C.share,total:(sumO>0?pctF(sumQ/sumO*100):'—'),sub:'累计占比 · 近12个月',
+            lines:[{name:'退款占比',color:LS_C.share,vals:YM.map(function(x){return (x.ord==='\u0001FPMASK'||x.rqty==='\u0001FPMASK')?'\u0001FPMASK':(x.ord>0?x.rqty/x.ord*100:null);}),w:2,fmt:function(v){return lsPct(v/100);}}],
+            fmtL:pctF,labelFmt:function(v){return pctF(v);},w:yW});
+      }else{
+        const sumS=ymSum('sale'),sumR=ymSum('ref');
+        moneyCards=ymCard({name:'销售额',color:LS_C.sale,total:lsMoney(sumS),sub:'累计销售额 · 近12个月',
+            bars:[{name:'销售额',color:LS_C.sale,vals:ymSeries('sale')}],fmtL:lsMoney,
+            labelFmt:function(nm,v){return lsMoney(v);},w:yW})
+          +ymCard({name:'退款额',color:LS_C.ref,total:lsMoney(sumR),sub:'累计退款额 · 近12个月',
+            bars:[{name:'退款额',color:LS_C.ref,vals:ymSeries('ref')}],fmtL:lsMoney,
+            labelFmt:function(nm,v){return lsMoney(v);},w:yW})
+          +ymCard({name:'退款率',color:LS_C.rate,total:(sumS>0?pctF(sumR/sumS*100):'—'),sub:'累计退款率 · 近12个月',
+            lines:[{name:'退款率',color:LS_C.rate,vals:YM.map(function(x){return (x.sale==='\u0001FPMASK'||x.ref==='\u0001FPMASK')?'\u0001FPMASK':(x.sale>0?x.ref/x.sale*100:null);}),w:2,fmt:function(v){return lsPct(v/100);}}],
+            fmtL:pctF,labelFmt:function(v){return pctF(v);},w:yW});
+      }
+      yearPage='<div class="ls-ym-grid">'+moneyCards+'</div>';
     }
   }
   let cmpPage='';
