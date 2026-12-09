@@ -12382,6 +12382,14 @@ function sselToggle(flt,v){
   if(i>=0)ts.splice(i,1);else if(t)ts.push(t);
   return ts.join(',');
 }
+/* 打字输入的新词合并进已有筛选值（去重），而不是覆盖——保证可以连续写/追加多个筛选词 */
+function sselMerge(flt,typed){
+  const ts=sselTerms(flt);
+  sselTerms(typed).forEach(function(t){
+    if(!ts.some(function(x){return x.toLowerCase()===t.toLowerCase();}))ts.push(t);
+  });
+  return ts.join(',');
+}
 function sselHtml(kind,key,cur,opts,width,tip,single){
   const id=kind+':'+key;
   const list=sselNorm(opts);
@@ -12402,7 +12410,9 @@ function sselPaint(root,q){
   const terms=sselTerms(q);
   const kw=(terms.length?terms[terms.length-1]:String(q==null?'':q).trim()).toLowerCase();
   const list=SSEL_OPTS[id]||[];
-  const hit=kw?list.filter(function(o){return (o.l+' '+o.v).toLowerCase().indexOf(kw)>=0;}):list;
+  const matched=kw?list.filter(function(o){return (o.l+' '+o.v).toLowerCase().indexOf(kw)>=0;}):list;
+  const rest=kw?list.filter(function(o){return (o.l+' '+o.v).toLowerCase().indexOf(kw)<0;}):[];
+  const hit=matched.concat(rest);
   let h='<b data-sselpick=""'+(cur===''?' class="on"':'')+'>全部</b>';
   if(hit.length){
     h+=hit.map(function(o){
@@ -12508,9 +12518,12 @@ function sselReopen(id,val){
     const single=root.getAttribute('data-sselsingle')==='1';
     const inp=root.querySelector('input');
     let nv;
-    if(pv==='__typed__')nv=String(inp&&inp.value||'').trim();
+    const baseCur=root.getAttribute('data-sselcur')||'';
+    const typedInp=(!single&&inp&&inp.value!==baseCur)?inp.value:'';
+    const merged=sselMerge(baseCur,typedInp);
+    if(pv==='__typed__')nv=merged;
     else if(single||pv==='')nv=pv;
-    else nv=sselToggle(root.getAttribute('data-sselcur')||'',pv);
+    else nv=sselToggle(merged,pv);
     if(!single&&pv!==''){
       /* 多选：只改勾选标记与输入框显示，不重建列表 DOM、不动滚动位置 */
       sselCommit(root,nv,true);
@@ -12552,7 +12565,7 @@ function sselReopen(id,val){
         if(hit.length){sselCommit(root,hit[0].v);return;}
         e.target.value=cur;
       }else{
-        sselCommit(root,inp);
+        sselCommit(root,sselMerge(cur,inp));
       }
     }
   });
@@ -12568,7 +12581,7 @@ function sselReopen(id,val){
       const cur=String(root.getAttribute('data-sselcur')||'');
       const v=String(inp.value||'').trim();
       if(v===cur)return;
-      if(root.getAttribute('data-sselsingle')!=='1'){sselCommit(root,v);return;}
+      if(root.getAttribute('data-sselsingle')!=='1'){sselCommit(root,sselMerge(cur,v));return;}
       const list=SSEL_OPTS[root.getAttribute('data-sselk')]||[];
       if(v===''){sselCommit(root,'');return;}
       const exact=list.filter(function(o){return o.l===v||o.v===v;})[0];
