@@ -12593,7 +12593,7 @@ function healthTarget(){
 function healthKeyOf(r){return String(r.short==null?'':r.short).trim().toUpperCase();}
 function healthAgg(){
   const weeks=healthWeeks(),regions=healthRegions(),target=healthTarget(),map={},all={};
-  weeks.forEach(function(ds){const rows=healthDimRows(healthRowsFor(ds));const byReg={};
+  weeks.forEach(function(ds){const rows=hkApply(healthDimRows(healthRowsFor(ds)));const byReg={};
     rows.forEach(function(r){
       const reg=String(r.region==null?'':r.region).trim()||'未分组';
       const key=healthKeyOf(r);if(!key)return;
