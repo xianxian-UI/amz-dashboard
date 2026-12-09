@@ -431,6 +431,9 @@
     width:100%;min-width:88px;text-overflow:ellipsis}
   .ssel>input::placeholder{color:#a8adbd}
   .ssel>input:focus{border-color:#c3a9a2;box-shadow:0 0 0 2px rgba(217,59,43,.08)}
+  .ssel>u.ssel-clear{position:absolute;right:15px;top:50%;margin-top:-8px;width:14px;height:14px;line-height:13px;
+    text-align:center;font-size:12px;font-style:normal;text-decoration:none;color:#9aa0ad;cursor:pointer;border-radius:50%;background:#eef1f6}
+  .ssel>u.ssel-clear:hover{background:#fdeeea;color:#c0392b}
   .ssel>i{position:absolute;right:6px;top:50%;margin-top:-6px;width:0;height:0;pointer-events:none;
     border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #9aa1ad}
   .ssel-pop{position:absolute;top:100%;left:0;z-index:80;margin-top:3px;min-width:100%;
@@ -12388,6 +12391,7 @@ function sselHtml(kind,key,cur,opts,width,tip,single){
   return '<span class="ssel" data-sselk="'+esc(id)+'" data-sselcur="'+esc(v)+'"'+(single?' data-sselsingle="1"':'')
     +(width?' style="width:'+width+'"':'')+(tip?' title="'+esc(tip)+'"':'')+'>'
     +'<input type="text" autocomplete="off" spellcheck="false" value="'+esc(hit?hit.l:v)+'" placeholder="全部">'
+    +'<u class="ssel-clear"'+(v?'':' style="display:none"')+' title="清除筛选">×</u>'
     +'<i></i><div class="ssel-pop" hidden></div></span>';
 }
 function sselPaint(root,q){
@@ -12415,10 +12419,21 @@ function sselClose(root){const pop=root&&root.querySelector('.ssel-pop');if(pop)
 /* 多选勾选不逐项全量 render（原来每次点选都重建整页 DOM → 卡顿 + 面板跳动误点）。
    勾选时只更新标记与显示；面板关闭时 sselFlush() 统一应用一次。 */
 let sselDirty=false;
+let sselAutoTimer=null;
 function sselFlush(){
+  clearTimeout(sselAutoTimer);
   if(!sselDirty)return;
   sselDirty=false;
   render();
+}
+/* 自动应用后重建 DOM：找回该筛选框并重开面板，方便继续勾选 */
+function sselFlushKeepOpen(id){
+  clearTimeout(sselAutoTimer);
+  if(!sselDirty)return;
+  sselDirty=false;
+  const v=String((id.indexOf('hkf:')===0?hkFilter:(id.indexOf('csf:')===0?csCoreFlt:(id.indexOf('refF:')===0?refF:lsFlt))[id.slice(id.indexOf(':')+1)]||''));
+  render();
+  try{sselReopen(id,v);}catch(e){}
 }
 function sselCommit(root,val,defer){
   const id=root.getAttribute('data-sselk')||'';
@@ -12434,7 +12449,14 @@ function sselCommit(root,val,defer){
     if(key==='group'){lsFlt.site='';}
   }
   root.setAttribute('data-sselcur',v);
-  if(defer){sselDirty=true;return;}
+  try{const cl=root.querySelector('.ssel-clear');if(cl)cl.style.display=v?'':'none';}catch(e){}
+  if(defer){
+    sselDirty=true;
+    /* 勾选/取消后无需关面板，短延时自动应用：既避免逐项全量 render，又保证数据会刷新 */
+    clearTimeout(sselAutoTimer);
+    sselAutoTimer=setTimeout(function(){sselFlushKeepOpen(id);},260);
+    return;
+  }
   sselDirty=false;
   render();
 }
@@ -12462,6 +12484,15 @@ function sselReopen(id,val){
   const host=document.getElementById('app');if(!host)return;
   /* 点条目用 mousedown：click 之前 input 会先 blur，面板一收就点空了 */
   host.addEventListener('mousedown',function(e){
+    const clr=e.target.closest?e.target.closest('.ssel-clear'):null;
+    if(clr){
+      const r0=clr.closest('.ssel');if(!r0)return;
+      e.preventDefault();e.stopPropagation();
+      const inp0=r0.querySelector('input');if(inp0)inp0.value='';
+      sselClose(r0);
+      sselCommit(r0,'');
+      return;
+    }
     const pick=e.target.closest?e.target.closest('[data-sselpick]'):null;
     if(!pick)return;
     const root=pick.closest('.ssel');if(!root)return;
