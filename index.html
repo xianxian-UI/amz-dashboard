@@ -437,7 +437,7 @@
     max-height:232px;overflow:auto;background:#fff;border:1px solid #e4e8f0;border-radius:8px;
     box-shadow:0 8px 22px rgba(30,32,44,.14);padding:3px}
   .ssel-pop[hidden]{display:none}
-  .ssel-pop b{display:block;padding:4px 8px;border-radius:5px;font-size:12px;font-weight:400;color:#3f444d;
+  .ssel-pop b{display:block;padding:6px 8px;border-radius:5px;font-size:12px;font-weight:400;color:#3f444d;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .ssel-pop b:hover{background:#fdf3f1;color:#c0392b}
   .ssel-pop b.on{background:#fdeeea;color:#c0392b;font-weight:700}
@@ -12412,7 +12412,15 @@ function sselPaint(root,q){
   pop.innerHTML=h;pop.hidden=false;
 }
 function sselClose(root){const pop=root&&root.querySelector('.ssel-pop');if(pop)pop.hidden=true;}
-function sselCommit(root,val){
+/* 多选勾选不逐项全量 render（原来每次点选都重建整页 DOM → 卡顿 + 面板跳动误点）。
+   勾选时只更新标记与显示；面板关闭时 sselFlush() 统一应用一次。 */
+let sselDirty=false;
+function sselFlush(){
+  if(!sselDirty)return;
+  sselDirty=false;
+  render();
+}
+function sselCommit(root,val,defer){
   const id=root.getAttribute('data-sselk')||'';
   const i=id.indexOf(':');
   const kind=id.slice(0,i),key=id.slice(i+1),v=String(val==null?'':val);
@@ -12426,6 +12434,8 @@ function sselCommit(root,val){
     if(key==='group'){lsFlt.site='';}
   }
   root.setAttribute('data-sselcur',v);
+  if(defer){sselDirty=true;return;}
+  sselDirty=false;
   render();
 }
 /* render() 会重建 DOM：多选时按 id 找回新节点并重新展开，方便连续勾选 */
@@ -12441,7 +12451,7 @@ function sselReopen(id,val){
       const list=SSEL_OPTS[id]||[];
       const hit=list.filter(function(o){return o.v===v;})[0];
       inp.value=hit?hit.l:v;
-      sselPaint(r,inp.value);
+      sselPaint(r,'');
       try{inp.focus();}catch(e){}
     }
     return r;
@@ -12464,8 +12474,19 @@ function sselReopen(id,val){
     if(pv==='__typed__')nv=String(inp&&inp.value||'').trim();
     else if(single||pv==='')nv=pv;
     else nv=sselToggle(root.getAttribute('data-sselcur')||'',pv);
-    sselCommit(root,nv);
-    if(!single&&pv!=='')sselReopen(id,nv);
+    if(!single&&pv!==''){
+      /* 多选：只改勾选标记与输入框显示，不重建列表 DOM、不动滚动位置 */
+      sselCommit(root,nv,true);
+      root.querySelectorAll('.ssel-pop b').forEach(function(b){
+        const bv=b.getAttribute('data-sselpick')||'';
+        const on=bv===''?(sselTerms(nv).length===0):sselHas(nv,bv);
+        b.classList.toggle('on',on);
+        if(bv!=='')b.textContent=(on?'✓ ':'')+b.textContent.replace(/^✓\s*/,'');
+      });
+      if(inp)inp.value=nv;
+    }else{
+      sselCommit(root,nv);
+    }
   });
   host.addEventListener('focusin',function(e){
     const root=e.target.closest?e.target.closest('.ssel'):null;
@@ -12480,7 +12501,7 @@ function sselReopen(id,val){
   host.addEventListener('keydown',function(e){
     const root=e.target.closest?e.target.closest('.ssel'):null;
     if(!root||e.target.tagName!=='INPUT')return;
-    if(e.key==='Escape'){sselClose(root);e.target.value=e.target.getAttribute('data-sselcur')||'';e.target.blur();return;}
+    if(e.key==='Escape'){sselClose(root);e.target.value=e.target.getAttribute('data-sselcur')||'';e.target.blur();sselFlush();return;}
     if(e.key==='Enter'){
       e.preventDefault();
       const id=root.getAttribute('data-sselk')||'';
@@ -12506,6 +12527,7 @@ function sselReopen(id,val){
     setTimeout(function(){
       const pop=root.querySelector('.ssel-pop');
       if(pop&&!pop.hidden)return;
+      sselFlush();
       const cur=String(root.getAttribute('data-sselcur')||'');
       const v=String(inp.value||'').trim();
       if(v===cur)return;
@@ -12523,6 +12545,7 @@ function sselReopen(id,val){
   document.addEventListener('mousedown',function(e){
     if(e.target.closest&&e.target.closest('.ssel'))return;
     document.querySelectorAll('.ssel-pop').forEach(function(p){p.hidden=true;});
+    sselFlush();
   });
 })();
 /* 三、四模块共用筛选（已上移到开头的「维度」栏，作用于三/四）：
