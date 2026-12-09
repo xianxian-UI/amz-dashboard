@@ -12519,11 +12519,9 @@ function sselReopen(id,val){
     const inp=root.querySelector('input');
     let nv;
     const baseCur=root.getAttribute('data-sselcur')||'';
-    const typedInp=(!single&&inp&&inp.value!==baseCur)?inp.value:'';
-    const merged=sselMerge(baseCur,typedInp);
-    if(pv==='__typed__')nv=merged;
+    if(pv==='__typed__')nv=String(inp&&inp.value||'').trim();
     else if(single||pv==='')nv=pv;
-    else nv=sselToggle(merged,pv);
+    else nv=sselToggle(baseCur,pv);
     if(!single&&pv!==''){
       /* 多选：只改勾选标记与输入框显示，不重建列表 DOM、不动滚动位置 */
       sselCommit(root,nv,true);
