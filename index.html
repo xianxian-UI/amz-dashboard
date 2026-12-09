@@ -12410,9 +12410,7 @@ function sselPaint(root,q){
   const terms=sselTerms(q);
   const kw=(terms.length?terms[terms.length-1]:String(q==null?'':q).trim()).toLowerCase();
   const list=SSEL_OPTS[id]||[];
-  const matched=kw?list.filter(function(o){return (o.l+' '+o.v).toLowerCase().indexOf(kw)>=0;}):list;
-  const rest=kw?list.filter(function(o){return (o.l+' '+o.v).toLowerCase().indexOf(kw)<0;}):[];
-  const hit=matched.concat(rest);
+  const hit=kw?list.filter(function(o){return (o.l+' '+o.v).toLowerCase().indexOf(kw)>=0;}):list;
   let h='<b data-sselpick=""'+(cur===''?' class="on"':'')+'>全部</b>';
   if(hit.length){
     h+=hit.map(function(o){
@@ -12441,15 +12439,7 @@ function sselFlushKeepOpen(id){
   clearTimeout(sselAutoTimer);
   if(!sselDirty)return;
   sselDirty=false;
-  let fobj=lsFlt;
-  if(id.indexOf('hkf:')===0)fobj=hkFilter;
-  else if(id.indexOf('csf:')===0)fobj=csCoreFlt;
-  else if(id.indexOf('refF:')===0)fobj=refF;
-  else if(id.indexOf('refCol:')===0)fobj={};
-  const key=id.slice(id.indexOf(':')+1);
-  const v=String(fobj[key]==null?'':fobj[key]);
   render();
-  try{sselReopen(id,v);}catch(e){}
 }
 function sselCommit(root,val,defer){
   const id=root.getAttribute('data-sselk')||'';
@@ -12470,7 +12460,7 @@ function sselCommit(root,val,defer){
     sselDirty=true;
     /* 勾选/取消后无需关面板，短延时自动应用：既避免逐项全量 render，又保证数据会刷新 */
     clearTimeout(sselAutoTimer);
-    sselAutoTimer=setTimeout(function(){sselFlushKeepOpen(id);},120);
+    sselAutoTimer=setTimeout(function(){sselFlushKeepOpen(id);},500);
     return;
   }
   sselDirty=false;
