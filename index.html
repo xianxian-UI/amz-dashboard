@@ -12441,6 +12441,11 @@ function sselFlushKeepOpen(id){
   sselDirty=false;
   render();
 }
+/* 把筛选值还原成输入框显示文本（多值用逗号分隔），搜索词不会进入这里 */
+function sselShowVal(id,v){
+  const list=SSEL_OPTS[id]||[];
+  return sselTerms(v).map(function(t){const h=list.filter(function(o){return o.v===t;})[0];return h?h.l:t;}).join(',');
+}
 function sselCommit(root,val,defer){
   const id=root.getAttribute('data-sselk')||'';
   const i=id.indexOf(':');
@@ -12553,7 +12558,12 @@ function sselReopen(id,val){
         if(hit.length){sselCommit(root,hit[0].v);return;}
         e.target.value=cur;
       }else{
-        sselCommit(root,sselMerge(cur,inp));
+        const list=SSEL_OPTS[id]||[];
+        const low=inp.toLowerCase();
+        const exact=list.filter(function(o){return String(o.v).toLowerCase()===low||String(o.l).toLowerCase()===low;})[0];
+        if(exact){sselCommit(root,sselMerge(cur,exact.v));return;}
+        /* 搜索词只用于定位选项，不精确命中就不写入筛选值；恢复显示已确认值 */
+        e.target.value=sselShowVal(id,cur);
       }
     }
   });
@@ -12569,7 +12579,11 @@ function sselReopen(id,val){
       const cur=String(root.getAttribute('data-sselcur')||'');
       const v=String(inp.value||'').trim();
       if(v===cur)return;
-      if(root.getAttribute('data-sselsingle')!=='1'){sselCommit(root,sselMerge(cur,v));return;}
+      if(root.getAttribute('data-sselsingle')!=='1'){
+        /* 失焦把搜索词丢弃：输入框恢复显示已确认值，绝不污染筛选值 */
+        inp.value=sselShowVal(root.getAttribute('data-sselk')||'',cur);
+        return;
+      }
       const list=SSEL_OPTS[root.getAttribute('data-sselk')]||[];
       if(v===''){sselCommit(root,'');return;}
       const exact=list.filter(function(o){return o.l===v||o.v===v;})[0];
