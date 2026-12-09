@@ -12439,7 +12439,29 @@ function sselFlushKeepOpen(id){
   clearTimeout(sselAutoTimer);
   if(!sselDirty)return;
   sselDirty=false;
+  /* 自动刷新数据会整页 render；先快照面板状态，render 后原样恢复，
+     避免连选时面板被关掉/列表跳变（用户还没点第二项就被打断）。
+     快照内容是选项列表 DOM + 滚动位置，勾选标记已在点选时更新过。 */
+  let snap=null;
+  try{
+    const q='.ssel[data-sselk="'+String(id).replace(/"/g,'')+'"]';
+    const old=document.querySelector(q);
+    if(old){
+      const pop=old.querySelector('.ssel-pop');
+      if(pop&&!pop.hidden)snap={html:pop.innerHTML,top:pop.scrollTop};
+    }
+  }catch(e){}
   render();
+  if(snap){
+    try{
+      const q='.ssel[data-sselk="'+String(id).replace(/"/g,'')+'"]';
+      const nr=document.querySelector(q);
+      if(nr){
+        const np=nr.querySelector('.ssel-pop');
+        if(np){np.innerHTML=snap.html;np.scrollTop=snap.top;np.hidden=false;}
+      }
+    }catch(e){}
+  }
 }
 /* 把筛选值还原成输入框显示文本（多值用逗号分隔），搜索词不会进入这里 */
 function sselShowVal(id,v){
