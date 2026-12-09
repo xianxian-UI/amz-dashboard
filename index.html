@@ -12431,7 +12431,13 @@ function sselFlushKeepOpen(id){
   clearTimeout(sselAutoTimer);
   if(!sselDirty)return;
   sselDirty=false;
-  const v=String((id.indexOf('hkf:')===0?hkFilter:(id.indexOf('csf:')===0?csCoreFlt:(id.indexOf('refF:')===0?refF:lsFlt))[id.slice(id.indexOf(':')+1)]||''));
+  let fobj=lsFlt;
+  if(id.indexOf('hkf:')===0)fobj=hkFilter;
+  else if(id.indexOf('csf:')===0)fobj=csCoreFlt;
+  else if(id.indexOf('refF:')===0)fobj=refF;
+  else if(id.indexOf('refCol:')===0)fobj={};
+  const key=id.slice(id.indexOf(':')+1);
+  const v=String(fobj[key]==null?'':fobj[key]);
   render();
   try{sselReopen(id,v);}catch(e){}
 }
@@ -12454,7 +12460,7 @@ function sselCommit(root,val,defer){
     sselDirty=true;
     /* 勾选/取消后无需关面板，短延时自动应用：既避免逐项全量 render，又保证数据会刷新 */
     clearTimeout(sselAutoTimer);
-    sselAutoTimer=setTimeout(function(){sselFlushKeepOpen(id);},260);
+    sselAutoTimer=setTimeout(function(){sselFlushKeepOpen(id);},120);
     return;
   }
   sselDirty=false;
