@@ -2935,7 +2935,7 @@ function matchKB(reason){for(const k of RISK_KB){if(k.re.test(reason))return k;}
 function kbByType(type){return RISK_KB.find(k=>k.type===type)||null;}
 
 let DATA={accounts:[],riskCases:[],closeCases:[],compliance:[],manualPolicies:[],manualCases:[],sumWeekMeta:{},healthTarget:{},targetCfg:{cs:{},leader:{},cat:{}},accSrc:{},accSrcMeta:{file:'',at:''},monthlyPerf:{month:'',rows:[],syncedAt:'',exportedAt:'',sentAt:'',url:''}};
-let view='health',tab='全部账号',policyTab='政策知识',polCat=POLICY_CATS[0],accSearch='',caseSearch='',kbQuery='',curPage=1,pageSize=100,formAcc=null,policyCase=null,chat=[],quickOpen=false,quickText='',reasonAcc=null,accScope='all',accExact=false,stopAcc=null,accSel={},stopBatch=null,uploadOpen=false,uploadKind='',pcSearch='',pcCat='all',pcFollowOnly=false,pcEdit=null,pcShow=null,pcFollowId=null,pcbTab='',pcDim={},pcbOpen={},pcSortK='',pcSortDir=1,pcFocusFor=null,isUpOpen=false,isUpTab='',isUpClear=false,amzUpOpen=false,amzUpKind='',amzUpMode='',riskCat='all',riskNoteFor=null,sumSearch='',sumSortK='',sumSortDir=0,sumFilterOpen='',sumFilter={site:[],bigGroup:[],group:[],mgr:[],supervisor:[],sales:[],cs:[],region:[],fdate:'',fspan:''},stdSearch='',stdLogiSearch='',stdSortK='',stdSortDir=0,stdFilterOpen='',stdFilter={site:[],bigGroup:[],group:[],mgr:[],supervisor:[],sales:[],cs:[],region:[],stdHealthy:[],stdMain:[],stdEU3:[],stdCsLeader:[],stdCoField:[],stdFail:'',fdate:'',fspan:''},kbAddOpen=false,kbAddImg='',kbAddModule='订单缺陷率',kbLightbox='',kbAddForm={},kbAddDoc='',kbAddFile='',sumGrpOpen='',stdGrpOpen='',sumMetricCond=[],stdMetricCond=[],stdCellTip=null,healthDim='main',sumColsSel=null,stdColsSel=null,sumColsKeep=false,stdColsKeep=false,colPanel='',hkDet='',hkNote=false,csNote=false,hkRegWeek='',cfgTab='cfg',hkTab='overview',hkFilter={},csCoreFlt={cs:'',leader:'',cat:''},odrScope='main',odrNote=false,shopNote=false,netNote=false,isTab='fbm',isSearch='',isExact=false,isColSel='',isSite=[],isCs=[],isState=[],isOnlyAffect=false,isPage=1,isPageSize=100,fbmNote=false,ctrOnlyInvalid=false,ctrReasonShow={carrier:1,trackno:1,earlyship:1,scanmiss:1},ctrReasonOpen={},ctrRankFilter={dim:'',val:''},ctrRankOpen={reason:false,carrier:false,method:false,region:false,site:false},ctrSearch='',ctrColSel='',ctrExact=false,fbmInfo={total:0,dropped:0,week:''},fbmDim={},fbmAnaOpen=false,fbmCardOpen={},isIntentVal='',kbPage=1,kbSel={},kbKwFilter='',kbKwEdit={},kbBatchIntent='',kbSmart=null,
+let view='health',tab='全部账号',policyTab='政策知识',polCat=POLICY_CATS[0],accSearch='',caseSearch='',kbQuery='',curPage=1,pageSize=100,formAcc=null,policyCase=null,chat=[],quickOpen=false,quickText='',reasonAcc=null,accScope='all',accExact=false,stopAcc=null,accSel={},stopBatch=null,uploadOpen=false,uploadKind='',pcSearch='',pcCat='all',pcFollowOnly=false,pcEdit=null,pcShow=null,pcFollowId=null,pcbTab='',pcDim={},pcbOpen={},pcSortK='',pcSortDir=1,pcFocusFor=null,isUpOpen=false,isUpTab='',isUpClear=false,amzUpOpen=false,amzUpKind='',amzUpMode='',riskCat='all',riskNoteFor=null,sumSearch='',sumSortK='',sumSortDir=0,sumFilterOpen='',sumFilter={site:[],bigGroup:[],group:[],mgr:[],supervisor:[],sales:[],cs:[],region:[],fdate:'',fspan:''},stdSearch='',stdLogiSearch='',stdSortK='',stdSortDir=0,stdFilterOpen='',stdFilter={site:[],bigGroup:[],group:[],mgr:[],supervisor:[],sales:[],cs:[],region:[],stdHealthy:[],stdMain:[],stdEU3:[],stdCsLeader:[],stdCoField:[],stdFail:'',fdate:'',fspan:''},kbAddOpen=false,kbAddImg='',kbAddModule='订单缺陷率',kbLightbox='',kbAddForm={},kbAddDoc='',kbAddFile='',sumGrpOpen='',stdGrpOpen='',sumMetricCond=[],stdMetricCond=[],stdCellTip=null,healthDim='main',sumColsSel=null,stdColsSel=null,sumColsKeep=false,stdColsKeep=false,colPanel='',hkDet='',hkNote=false,csNote=false,hkRegWeek='',cfgTab='cfg',hkTab='overview',hkFilter={},csCoreFlt={cs:'',leader:'',cat:''},odrScope='main',odrNote=false,shopNote=false,netNote=false,isTab='fbm',isSearch='',isExact=false,isColSel='',isSite=[],isCs=[],isState=[],isCatGroup=[],isOnlyAffect=false,isPage=1,isPageSize=100,fbmNote=false,ctrOnlyInvalid=false,ctrReasonShow={carrier:1,trackno:1,earlyship:1,scanmiss:1},ctrReasonOpen={},ctrRankFilter={dim:'',val:''},ctrRankOpen={reason:false,carrier:false,method:false,region:false,site:false},ctrSearch='',ctrColSel='',ctrExact=false,fbmInfo={total:0,dropped:0,week:''},fbmDim={},fbmAnaOpen=false,fbmCardOpen={},isIntentVal='',kbPage=1,kbSel={},kbKwFilter='',kbKwEdit={},kbBatchIntent='',kbSmart=null,
 otdSearch='',otdSite='',otdCarrier='',otdOnlyLate=false,otdPage=1,otdNote=false,otdInfo={total:0,done:0,late:0},otdRankOpen={carrier:false,method:false,site:false},
 /* 从 AMZ汇总表 点指标数值跳到「问题明细」时带过来的上下文：{kind,acc,metric,label,val} */
 goCtx=null
@@ -6902,7 +6902,7 @@ function sumGoIssue(kind,acc){
   if(_wm){sumGoRef(_wm,acc);return;}
   const g0=SUM_GO_TAB[kind]||{label:'',tip:''};
   goCtx={kind:kind,acc:acc,label:g0.label,tip:g0.tip};
-  if(kind==='fbm'){isTab='fbm';isSearch=acc;isSite=[];isCs=[];isState=[];isOnlyAffect=false;isPage=1;}
+  if(kind==='fbm'){isTab='fbm';isSearch=acc;isSite=[];isCs=[];isState=[];isCatGroup=[];isOnlyAffect=false;isPage=1;}
   else if(kind==='policy'){isTab='policy';pcSearch=acc;pcCat='all';curPage=1;}
   else if(kind==='otd'){isTab='otd';otdSearch=acc;otdSite='';otdCarrier='';otdOnlyLate=false;otdColF={};otdPage=1;}
   else{isTab='ctr';ctrSearch='';ctrColSel='';ctrExact=false;isPage=1;}
@@ -6919,7 +6919,7 @@ function sumGoRef(w,acc){
   const mx=(qm&&qm.max)||'';
   let cut='';
   if(mx){const t=refEpoch(mx);if(t!=null)cut=refDayKey(new Date(t-6*86400000).toISOString().slice(0,10));}
-  refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',d1:'',d2:''};
+  refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',catGroup:'',d1:'',d2:''};
   refColSel='acc';refSearch=acc;refExact=true;refPage=1;
   if(w==='d'){refF.d1=mx;refF.d2=mx;}
   else if(w==='w'){refF.d1=cut;refF.d2=mx;}
@@ -10454,7 +10454,7 @@ document.getElementById('app').addEventListener('change',e=>{
   const id=e.target.id;
   const ismc=e.target.getAttribute&&e.target.getAttribute('data-ismc');
   if(ismc){
-    const val=e.target.value, arr=ismc==='site'?isSite:(ismc==='cs'?isCs:isState), i=arr.indexOf(val);
+    const val=e.target.value, arr=ismc==='site'?isSite:(ismc==='cs'?isCs:(ismc==='catGroup'?isCatGroup:isState)), i=arr.indexOf(val);
     if(e.target.checked){if(i<0)arr.push(val);}else if(i>=0)arr.splice(i,1);
     const btn=document.querySelector('button[data-isms="'+ismc+'"]');
     if(btn){const n=arr.length;btn.className='is-msbtn'+(n?' on':'');btn.innerHTML=(!n?'全部':(n===1?arr[0]:('已选 '+n+' 项')))+'<i class="is-mscaret">▾</i>';}
@@ -11216,12 +11216,12 @@ document.getElementById('app').addEventListener('click',e=>{
   if(_sgo){sumGoIssue(_sgo.getAttribute('data-sumgo'),_sgo.getAttribute('data-sumacc'));return;}
   const _gocx=e.target.closest&&e.target.closest('[data-goclear]');
   if(_gocx){goCtx=null;isSearch='';isColSel='';pcSearch='';otdSearch='';otdColF={};isPage=1;otdPage=1;curPage=1;
-    refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',d1:'',d2:''};refSearch='';refColSel='';refExact=false;refPage=1;
+    refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',catGroup:'',d1:'',d2:''};refSearch='';refColSel='';refExact=false;refPage=1;
     render();return;}
   const _grs=e.target.closest&&e.target.closest('[data-gorefsku]');
   if(_grs){const _sk=_grs.getAttribute('data-gorefsku')||'';lightF={state:'',cat1:'',cat2:'',grade:'',assess:'',dev:'',full3m:'',phi:''};lightSearch=_sk;lightPage=1;goCtx=null;isTab='light';render();return;}
   const _gls=e.target.closest&&e.target.closest('[data-golightsku]');
-  if(_gls){const _sk=_gls.getAttribute('data-golightsku')||'';refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',d1:'',d2:''};refColSel='sku';refSearch=_sk;refExact=true;refPage=1;goCtx=null;isTab='ref';render();return;}
+  if(_gls){const _sk=_gls.getAttribute('data-golightsku')||'';refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',catGroup:'',d1:'',d2:''};refColSel='sku';refSearch=_sk;refExact=true;refPage=1;goCtx=null;isTab='ref';render();return;}
   const _lgg=e.target.closest&&e.target.closest('[data-lggrade]');
   if(_lgg){const _g=_lgg.getAttribute('data-lggrade')||'';lightF=lightF||{};lightF.grade=(lightF.grade===_g?'':_g);lightPage=1;render();return;}
   /* 产品按灯 · 最高退款原因：点击单元格展开 / 收起详情（只切 class，不重绘整表） */
@@ -11231,7 +11231,7 @@ document.getElementById('app').addEventListener('click',e=>{
   if(_ist){const _nt=_ist.getAttribute('data-istab');
     /* 手工切换 tab：清掉「从汇总表跳转」带来的账号筛选，避免下一个 tab 里筛着看不见的账号 */
     if(goCtx&&goCtx.kind!==_nt){goCtx=null;isSearch='';pcSearch='';otdSearch='';isPage=1;otdPage=1;
-      if(_nt!=='ref'){refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',d1:'',d2:''};refSearch='';refColSel='';refExact=false;refPage=1;}}
+      if(_nt!=='ref'){refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',catGroup:'',d1:'',d2:''};refSearch='';refColSel='';refExact=false;refPage=1;}}
     isTab=_nt;isPage=1;otdPage=1;render();return;}
   const _isp=e.target.closest&&e.target.closest('[data-ispage]');
   if(_isp){
@@ -11339,7 +11339,7 @@ document.getElementById('app').addEventListener('click',e=>{
   if(e.target.id==='refRetryBtn'){REF.state='idle';REF.err='';refEnsure();render();return;}
   if(e.target.id==='refExactBtn'){refExact=!refExact;refPage=1;refRefresh();const _b=document.getElementById('refExactBtn');if(_b)_b.innerHTML='匹配：'+(refExact?'精确':'包含');return;}
   if(e.target.id==='refFilterClear'){
-    refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',d1:'',d2:''};
+    refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',catGroup:'',d1:'',d2:''};
     refSearch='';refColSel='';refPage=1;
     refRefresh();render();return;
   }
@@ -15510,7 +15510,8 @@ function fbmDerive(r,c){
     sales:a?String(a.sales==null?'':a.sales):'',
     cs:a?String(a.cs==null?'':a.cs):'',
     region:a?String(a.region==null?'':a.region):'',
-    csLeader:a?(String(a.csLeader==null?'':a.csLeader).trim()||String(((DATA.stdCfg||{}).csMap||{})[String(a.cs==null?'':a.cs).trim()]||'').trim()):''
+    csLeader:a?(String(a.csLeader==null?'':a.csLeader).trim()||String(((DATA.stdCfg||{}).csMap||{})[String(a.cs==null?'':a.cs).trim()]||'').trim()):'',
+    catGroup:a?String(a.catGroup==null?'':a.catGroup).trim():''
   };
 }
 function fbmMonth(r){const d=fbmDay(r.odate);return d?(d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)):'';}
@@ -15549,7 +15550,7 @@ function shopScoreEff(shortKey, raw){
   if(eff<3.5 && !fbmNegAccSet()[shortKey])return 3.5;
   return raw;
 }
-/* FBM 搜索栏多选组件（站点 / 客服 / 账号状态） */
+/* FBM 搜索栏多选组件（站点 / 客服 / 账号状态 / 分类组） */
 function isMsHTML(key,label,opts,sel){
   const txt=!sel.length?'全部':(sel.length===1?sel[0]:('已选 '+sel.length+' 项'));
   const items=opts.map(function(o){return '<label class="is-mso"><input type="checkbox" data-ismc="'+key+'" value="'+esc(o)+'"'+(sel.indexOf(o)>=0?' checked':'')+'><span>'+esc(o)+'</span></label>';}).join('')||'<div class="is-msnone">无可选项</div>';
@@ -15795,6 +15796,7 @@ function fbmRowsFiltered(skip){
   if(isSite.length)rows=rows.filter(function(r){return isSite.indexOf(String(r.site).toUpperCase())>=0;});
   if(isCs.length)rows=rows.filter(function(r){return isCs.indexOf(String(r.cs))>=0;});
   if(isState.length)rows=rows.filter(function(r){return isState.indexOf(String(r.acctState))>=0;});
+  if(isCatGroup.length)rows=rows.filter(function(r){return isCatGroup.indexOf(String(r.catGroup==null?'':r.catGroup).trim())>=0;});
   if(isOnlyAffect)rows=rows.filter(function(r){return r.affect==='是';});
   if(fbmDim&&Object.keys(fbmDim).length){
     rows=rows.filter(function(r){
@@ -15831,7 +15833,7 @@ const FBM_WK_KEYS=[['total','记录数'],['aff','影响指标'],['neg','负面�
   ['cb','信用卡拒付'],['bad','超标账号'],['warn','临界账号']];
 function fbmNoFilter(){
   return !String(isSearch||'').trim()&&!isColSel&&!isIntentVal
-    &&!(isSite&&isSite.length)&&!(isCs&&isCs.length)&&!(isState&&isState.length)
+    &&!(isSite&&isSite.length)&&!(isCs&&isCs.length)&&!(isState&&isState.length)&&!(isCatGroup&&isCatGroup.length)
     &&!isOnlyAffect&&!Object.keys(fbmDim||{}).length;
 }
 /* 取一行在某个维度上的「取值」数组，与 fbmAnalytics 各卡片完全一致；
@@ -15848,11 +15850,11 @@ function fbmDimVals(r,dim){
 }
 /* 全量口径：临时摘掉工具栏/联动筛选再跑 fbmList()，跑完原样放回（与政策合规同一套路） */
 function fbmMeasureAll(){
-  const b=[isSearch,isColSel,isIntentVal,isSite,isCs,isState,isOnlyAffect,fbmDim,fbmInfo];
-  isSearch='';isColSel='';isIntentVal='';isSite=[];isCs=[];isState=[];isOnlyAffect=false;fbmDim={};
+  const b=[isSearch,isColSel,isIntentVal,isSite,isCs,isState,isCatGroup,isOnlyAffect,fbmDim,fbmInfo];
+  isSearch='';isColSel='';isIntentVal='';isSite=[];isCs=[];isState=[];isCatGroup=[];isOnlyAffect=false;fbmDim={};
   let rows=[];
   try{rows=fbmList();}catch(e){rows=[];}
-  isSearch=b[0];isColSel=b[1];isIntentVal=b[2];isSite=b[3];isCs=b[4];isState=b[5];isOnlyAffect=b[6];fbmDim=b[7];fbmInfo=b[8];
+  isSearch=b[0];isColSel=b[1];isIntentVal=b[2];isSite=b[3];isCs=b[4];isState=b[5];isCatGroup=b[6];isOnlyAffect=b[7];fbmDim=b[8];fbmInfo=b[9];
   const has=function(k){return rows.filter(function(r){return String(r[k]==null?'':r[k]).trim()!=='';}).length;};
   const bad={},warn={};
   rows.forEach(function(r){
@@ -16149,6 +16151,8 @@ function fbmSection(){
   }
   const rows=fbmList(),sites={},css={};
   rows.forEach(function(r){if(r.site)sites[r.site]=1;if(r.cs)css[r.cs]=1;});
+  /* 分类组选项取全量基础行（不受当前筛选影响，便于连续改选多个分类组） */
+  const catgs={};fbmBase().forEach(function(r){if(r.catGroup)catgs[r.catGroup]=1;});
   const mkOpt=function(map,cur){
     return '<option value="">全部</option>'+Object.keys(map).sort().map(function(k){
       return '<option value="'+esc(k)+'"'+(String(cur)===k?' selected':'')+'>'+esc(k)+'</option>';
@@ -16178,6 +16182,7 @@ function fbmSection(){
     +isMsHTML('site','站点',Object.keys(sites).sort(),isSite)
     +isMsHTML('cs','客服',Object.keys(css).sort(),isCs)
     +isMsHTML('state','账号状态',['超标','临界','安全','—'],isState)
+    +isMsHTML('catGroup','分类组',Object.keys(catgs).sort(),isCatGroup)
     +'<label class="is-chk"><input type="checkbox" id="isAffectChk"'+(isOnlyAffect?' checked':'')+'> 只看影响指标</label>'
     +'<button class="btn ghost" id="fbmAnaBtn">'+(fbmAnaOpen?'📊 收起分析':'📊 多维分析')+'</button>'
     +'<button class="btn ghost" id="fbmNoteBtn">'+(fbmNote?'收起口径':'口径说明')+'</button>'
@@ -16766,7 +16771,7 @@ function refHeadIdx(label){
 }
 /* ── 状态 ── */
 let refSearch='',refColSel='',refExact=false,refPage=1,refSort='refTimeDesc';
-let refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',d1:'',d2:''};
+let refF={site:'',acc:'',issueCat:'',refReason:'',region:'',cs:'',cat1:'',catGroup:'',d1:'',d2:''};
 /* hist = 整体历史快照数组（每次导入 push 一份，累计保留最近 REF_HIST_MAX 份）：
      每份 {at,ts,n,accs,skus,amtO,amtR,nP,nV,days,top:{reason,amt},dims:{维度:{取值:单量}}}
      用于「整体环比 = 本次 vs 上一次」与「累计历史趋势」；top = 本次整体退款金额最高的退款原因。
@@ -16792,7 +16797,7 @@ function refAccDim(){
     if(!site){const p=k.split('-');site=p.length>1?String(p[1]).trim():'';}
     const cur=m[k];
     if(!cur||(cur.status!=='启用'&&a.status==='启用'))m[k]={site:site,region:String(a.region==null?'':a.region).trim(),
-      cs:String(a.cs==null?'':a.cs).trim(),status:String(a.status==null?'':a.status)};
+      cs:String(a.cs==null?'':a.cs).trim(),catGroup:String(a.catGroup==null?'':a.catGroup).trim(),status:String(a.status==null?'':a.status)};
   });
   _REF_ADM=m;_REF_ADM_REF=src;return m;
 }
@@ -16812,6 +16817,11 @@ function refRegionOf(r){
 function refCsOf(r){
   const d=refAccDim()[refVal(r,'acc').toUpperCase()];
   return (d&&d.cs)||'（未映射）';
+}
+/* 分类组：退款原表没有这列，按账号简称去账号管理映射；映射不到统一归「（未映射）」 */
+function refCatGroupOf(r){
+  const d=refAccDim()[refVal(r,'acc').toUpperCase()];
+  return (d&&d.catGroup)||'（未映射）';
 }
 function refNumK(v){
   const s=String(v==null?'':v).replace(/[,\s¥$€£]/g,'');
@@ -16986,6 +16996,7 @@ function refList(except,noSort){
     if(k==='site'){rows=rows.filter(function(r){return sselHitEx('refF:site',v,refSiteOf(r));});return;}
     if(k==='region'){rows=rows.filter(function(r){return sselHitEx('refF:region',v,refRegionOf(r));});return;}
     if(k==='cs'){rows=rows.filter(function(r){return sselHitEx('refF:cs',v,refCsOf(r));});return;}
+    if(k==='catGroup'){rows=rows.filter(function(r){return sselHitEx('refF:catGroup',v,refCatGroupOf(r));});return;}
     if(REF_IDX[k]==null)return;
     rows=rows.filter(function(r){return sselHit(v,refVal(r,k));});
   });
@@ -17289,6 +17300,7 @@ function refOptVals(kind){
     let v='';
     if(kind==='site')v=refSiteOf(r);
     else if(kind==='region')v=refRegionOf(r);
+    else if(kind==='catGroup')v=refCatGroupOf(r);
     else v=refVal(r,kind);
     if(v)set[v]=1;
   });
@@ -17312,6 +17324,7 @@ function refBarHtml(){
   /* 站点/问题归类/退款原因：选项多（尤其退款原因几十条），统一用可搜索下拉 */
   const siteSel='<span class="is-sel"><label>站点</label>'+sselHtml('refF','site',refF.site,refOptVals('site'),'124px','可打字筛选（多个词用逗号/空格分隔），也可点开多选')+'</span>';
   const catSel='<span class="is-sel"><label>问题归类</label>'+sselHtml('refF','issueCat',refF.issueCat,refOptVals('issueCat'),'132px','可打字筛选（多个词用逗号/空格分隔），也可点开多选')+'</span>';
+  const cgSel='<span class="is-sel"><label>分类组</label>'+sselHtml('refF','catGroup',refF.catGroup,refOptVals('catGroup'),'132px','可打字筛选（多个词用逗号/空格分隔），也可点开多选')+'</span>';
   const reaSel='<span class="is-sel"><label>退款原因</label>'+sselHtml('refF','refReason',refF.refReason,refOptVals('refReason'),'150px','可打字筛选（多个词用逗号/空格分隔），也可点开多选')+'</span>';
   const dtStyle='width:128px;border:1px solid #dde5e1;border-radius:8px;padding:4px 6px;font-size:12.5px;font-family:inherit';
   const dateRange='<span class="is-sel"><label>退款时间</label><input type="date" id="refD1" value="'+esc(refF.d1||'')+'" style="'+dtStyle+'">'
@@ -17330,7 +17343,7 @@ function refBarHtml(){
     +'<button class="btn ghost" id="refForceBtn" title="删除本机旧缓存，从云端重新拉取最新退款明细">⟳ 刷新云端</button>'
     +'</div>'
     +'<div class="toolbar is-bar">'
-    +sortSel+siteSel+catSel+reaSel+dateRange
+    +sortSel+siteSel+catSel+cgSel+reaSel+dateRange
     +(filtOn?'<button class="btn ghost" id="refFilterClear" title="清空本页全部筛选与搜索">✕ 清空筛选</button>':'')
     +'</div>';
 }
