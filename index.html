@@ -15511,7 +15511,7 @@ function fbmDerive(r,c){
     cs:a?String(a.cs==null?'':a.cs):'',
     region:a?String(a.region==null?'':a.region):'',
     csLeader:a?(String(a.csLeader==null?'':a.csLeader).trim()||String(((DATA.stdCfg||{}).csMap||{})[String(a.cs==null?'':a.cs).trim()]||'').trim()):'',
-    catGroup:a?String(a.catGroup==null?'':a.catGroup).trim():''
+    catGroup:csCatOf(a?String(a.cs==null?'':a.cs).trim():'')
   };
 }
 function fbmMonth(r){const d=fbmDay(r.odate);return d?(d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)):'';}
@@ -16151,8 +16151,8 @@ function fbmSection(){
   }
   const rows=fbmList(),sites={},css={};
   rows.forEach(function(r){if(r.site)sites[r.site]=1;if(r.cs)css[r.cs]=1;});
-  /* 分类组选项取全量基础行（不受当前筛选影响，便于连续改选多个分类组） */
-  const catgs={};fbmBase().forEach(function(r){if(r.catGroup)catgs[r.catGroup]=1;});
+  /* 分类组选项 = 模块设置「客服→分类组」∪ 账号管理分类组（csCatList），与筛选口径一致 */
+  const catgs={};csCatList().forEach(function(g){catgs[g]=1;});
   const mkOpt=function(map,cur){
     return '<option value="">全部</option>'+Object.keys(map).sort().map(function(k){
       return '<option value="'+esc(k)+'"'+(String(cur)===k?' selected':'')+'>'+esc(k)+'</option>';
@@ -16818,10 +16818,11 @@ function refCsOf(r){
   const d=refAccDim()[refVal(r,'acc').toUpperCase()];
   return (d&&d.cs)||'（未映射）';
 }
-/* 分类组：退款原表没有这列，按账号简称去账号管理映射；映射不到统一归「（未映射）」 */
+/* 分类组：明细「账号」=账号管理「账号简称」→ 取该账号客服 → 按模块设置「客服→分类组」(csCatOf) 映射；映射不到统一归「（未映射）」 */
 function refCatGroupOf(r){
   const d=refAccDim()[refVal(r,'acc').toUpperCase()];
-  return (d&&d.catGroup)||'（未映射）';
+  const cs=(d&&d.cs)||'';
+  return (cs&&csCatOf(cs))||'（未映射）';
 }
 function refNumK(v){
   const s=String(v==null?'':v).replace(/[,\s¥$€£]/g,'');
@@ -17295,6 +17296,7 @@ function refPageGo(v){
 }
 /* ── 工具栏 ── */
 function refOptVals(kind){
+  if(kind==='catGroup')return csCatList();
   const set={};
   refBaseRows().forEach(function(r){
     let v='';
